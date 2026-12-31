@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+body {
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+   linear-gradient(rgba(15, 35, 65, 0.42), rgba(15, 35, 65, 0.42)),
+    url("/SKY.jpg") center / cover fixed;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(31, 60, 100, 0.2);
+}
