@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Weather Forecast & Saved-Cities Air Quality Dashboard
 
-## Getting Started
+Full-stack web app: users register/login, save cities, and view weather forecast and air quality (data from Open-Meteo).
 
-First, run the development server:
+## Tech Stack
+- Frontend: Next.js, React, Tailwind CSS
+- Backend: Express.js, TypeScript, Zod validation
+- Database: PostgreSQL with Prisma
+- Auth: bcrypt password hashing, JWT in httpOnly cookie
+- Tests: Jest + Supertest
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Project Structure
+```
+minor-weather/
+├── backend/    (API, Prisma schema, tests, Postman collection, ER diagram)
+└── frontend/   (Next.js app)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Prerequisites
+Node.js 18+, PostgreSQL. Create an empty database named `weather_db`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 2. Backend
+```bash
+cd backend
+npm install
+```
+Create `backend/.env` (see `.env.example`):
+```
+DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/weather_db"
+JWT_SECRET="your_long_random_secret"
+PORT=5000
+```
+Create tables and the Prisma client:
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+Start the API:
+```bash
+npm run dev
+```
+API runs on http://localhost:5000 (health check: `/health`).
 
-## Learn More
+### 3. Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+App runs on http://localhost:3000.
 
-To learn more about Next.js, take a look at the following resources:
+## Database Seeding
+No seed data is required. Register a user from the UI (or `POST /api/auth/register`), then add cities by name from the dashboard.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Endpoints
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| GET | /health | No | Health check |
+| POST | /api/auth/register | No | Register (email, password min 6) |
+| POST | /api/auth/login | No | Login, sets httpOnly `token` cookie |
+| POST | /api/auth/logout | No | Clears cookie |
+| GET | /api/cities | Yes | List saved cities |
+| POST | /api/cities | Yes | Add city (name, latitude, longitude) |
+| PUT | /api/cities/:id | Yes | Rename city |
+| DELETE | /api/cities/:id | Yes | Delete city |
+| GET | /api/weather/:id | Yes | Weather + air quality for a saved city |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Import `backend/postman_collection.json` into Postman to try all endpoints.
 
-## Deploy on Vercel
+## Tests
+```bash
+cd backend
+npm test
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+1. Create a hosted PostgreSQL database and copy its connection string.
+2. Deploy `backend` (e.g. Render or Railway). Set environment variables `DATABASE_URL`, `JWT_SECRET`, `NODE_ENV=production`, `PORT`. Build command: `npm install && npx prisma generate && npm run build`. Start command: `npx prisma migrate deploy && npm start`.
+3. Deploy `frontend` (e.g. Vercel). Set the API base URL to the deployed backend URL.
+4. In the backend, set the CORS origin to the deployed frontend URL.
+5. Note: cookies across different domains require `sameSite: "none"` and `secure: true` in production.
