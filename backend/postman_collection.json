@@ -1,0 +1,65 @@
+{
+  "info": {
+    "name": "Weather Dashboard API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:5000" }],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"abc12345\"\n}" }
+      }
+    },
+    {
+      "name": "Login (sets token cookie)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"abc12345\"\n}" }
+      }
+    },
+    {
+      "name": "Logout",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+    },
+    {
+      "name": "List saved cities",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/cities" }
+    },
+    {
+      "name": "Add city",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cities",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pune\",\n  \"country\": \"India\",\n  \"latitude\": 18.5204,\n  \"longitude\": 73.8567\n}" }
+      }
+    },
+    {
+      "name": "Update city name",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/cities/1",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pune City\"\n}" }
+      }
+    },
+    {
+      "name": "Delete city",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cities/1" }
+    },
+    {
+      "name": "Weather + air quality for saved city",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/weather/1" }
+    }
+  ]
+}
